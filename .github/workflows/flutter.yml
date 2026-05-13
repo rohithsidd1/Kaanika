@@ -73,3 +73,29 @@ jobs:
         with:
           name: android-apk
           path: app/build/app/outputs/flutter-apk/app-release.apk
+
+  # Auto-deploy the web build to Netlify production on every push to main.
+  # Requires two GitHub secrets:
+  #   NETLIFY_AUTH_TOKEN  — https://app.netlify.com/user/applications#personal-access-tokens
+  #   NETLIFY_SITE_ID     — `netlify status` shows this once the site is linked
+  deploy-web:
+    needs: build-web
+    if: github.ref == 'refs/heads/main' && github.event_name == 'push'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          name: web-build
+          path: app/build/web
+      - name: Write SPA fallback for client-side routing
+        run: echo '/*  /index.html  200' > app/build/web/_redirects
+      - name: Deploy to Netlify
+        uses: nwtgck/actions-netlify@v3
+        with:
+          publish-dir: app/build/web
+          production-deploy: true
+          deploy-message: "Auto-deploy ${{ github.sha }}"
+        env:
+          NETLIFY_AUTH_TOKEN: ${{ secrets.NETLIFY_AUTH_TOKEN }}
+          NETLIFY_SITE_ID: ${{ secrets.NETLIFY_SITE_ID }}

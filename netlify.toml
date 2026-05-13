@@ -1,0 +1,22 @@
+# Netlify build config — Netlify's standard runners don't ship with Flutter,
+# so we install it ourselves in netlify-build.sh, then run the standard
+# `flutter build web --release` and publish the resulting bundle.
+#
+# Set these environment variables in Netlify (Site settings → Environment):
+#   SUPABASE_URL
+#   SUPABASE_ANON_KEY
+
+[build]
+  base       = "."
+  publish    = "app/build/web"
+  command    = "bash ./netlify-build.sh"
+
+[build.environment]
+  FLUTTER_VERSION = "3.24.0"
+
+# SPA fallback: Flutter web uses client-side routing (go_router). Any URL
+# path (e.g. /projects/123) must serve index.html so the router takes over.
+[[redirects]]
+  from   = "/*"
+  to     = "/index.html"
+  status = 200

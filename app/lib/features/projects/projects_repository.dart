@@ -23,6 +23,8 @@ class ProjectsRepository {
     String priority = 'medium',
     DateTime? startDate,
     DateTime? endDate,
+    num? clientAmount,
+    num? materialCost,
   }) async {
     final user = SupabaseService.currentUser;
     final row = await _table.insert({
@@ -32,6 +34,8 @@ class ProjectsRepository {
       'priority': priority,
       'start_date': startDate?.toIso8601String().split('T').first,
       'end_date': endDate?.toIso8601String().split('T').first,
+      'client_amount': clientAmount,
+      'material_cost': materialCost,
       'created_by': user?.id,
     }).select().single();
     return Project.fromJson(row);

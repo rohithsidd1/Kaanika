@@ -25,6 +25,9 @@ class _LoginScreenState extends ConsumerState<LoginScreen> {
       await SupabaseService.auth.signInWithOAuth(
         OAuthProvider.google,
         redirectTo: kIsWeb ? null : 'io.supabase.kaanika://login-callback/',
+        authScreenLaunchMode: kIsWeb
+            ? LaunchMode.platformDefault
+            : LaunchMode.externalApplication,
       );
     } catch (e) {
       setState(() => _error = e.toString());

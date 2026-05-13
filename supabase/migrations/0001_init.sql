@@ -59,7 +59,7 @@ create trigger on_auth_user_created
 -- Projects
 -- ============================================================
 create table public.projects (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   name text not null,
   description text,
   status text not null default 'active',           -- active | on_hold | completed | cancelled
@@ -83,7 +83,7 @@ create trigger projects_updated_at
 -- THE HEADLINE FEATURE
 -- ============================================================
 create table public.breakdowns (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   project_id uuid not null references public.projects(id) on delete cascade,
   name text not null default 'Breakdown',
   created_by uuid references public.members(id),
@@ -99,7 +99,7 @@ create trigger breakdowns_updated_at
 
 -- Tree nodes. Self-referencing via parent_id.
 create table public.breakdown_nodes (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   breakdown_id uuid not null references public.breakdowns(id) on delete cascade,
   parent_id uuid references public.breakdown_nodes(id) on delete cascade,
   name text not null,
@@ -124,7 +124,7 @@ create trigger breakdown_nodes_updated_at
 -- Tasks
 -- ============================================================
 create table public.tasks (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   project_id uuid references public.projects(id) on delete cascade,
   title text not null,
   description text,
@@ -149,7 +149,7 @@ create trigger tasks_updated_at
 -- Contacts (clients + suppliers — segregated by `type`)
 -- ============================================================
 create table public.contacts (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   type text not null,                               -- 'client' | 'supplier'
   name text not null,
   company text,
@@ -175,7 +175,7 @@ create trigger contacts_updated_at
 -- Catalog items (segregated by `owner_type`)
 -- ============================================================
 create table public.catalog_items (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   owner_type text not null,                         -- 'ours' | 'supplier'
   supplier_id uuid references public.contacts(id) on delete set null,
   category text,
@@ -202,7 +202,7 @@ create trigger catalog_items_updated_at
 -- Gifts
 -- ============================================================
 create table public.gifts (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   category text,                                    -- 'corporate', 'wedding', 'festival', etc.
   name text not null,
   description text,
@@ -224,7 +224,7 @@ create trigger gifts_updated_at
 -- AI embeddings (pgvector — for semantic search across all entities)
 -- ============================================================
 create table public.ai_embeddings (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   entity_type text not null,                        -- 'project', 'breakdown', 'task', 'contact', 'catalog_item', 'gift'
   entity_id uuid not null,
   text_content text not null,                       -- what was embedded
@@ -272,7 +272,7 @@ $$;
 -- Activity log (audit trail — write everything for safety)
 -- ============================================================
 create table public.activity_log (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   actor_id uuid references public.members(id),
   action text not null,                             -- 'create' | 'update' | 'delete'
   entity_type text not null,                        -- 'project', 'task', etc.
@@ -289,7 +289,7 @@ create index activity_log_created_at_idx on public.activity_log(created_at desc)
 -- Files metadata (for Supabase Storage references)
 -- ============================================================
 create table public.files (
-  id uuid primary key default uuid_generate_v4(),
+  id uuid primary key default gen_random_uuid(),
   bucket text not null,
   path text not null,
   filename text not null,

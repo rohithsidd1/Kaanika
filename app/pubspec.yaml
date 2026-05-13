@@ -36,6 +36,10 @@ dependencies:
   uuid: ^4.4.0
   collection: ^1.18.0
 
+  # File attachments
+  file_picker: ^8.0.6
+  url_launcher: ^6.3.0
+
   # Storage
   flutter_secure_storage: ^9.2.2
   shared_preferences: ^2.2.3
