@@ -12,7 +12,8 @@
   command    = "bash ./netlify-build.sh"
 
 [build.environment]
-  FLUTTER_VERSION = "3.24.0"
+  # Must be ≥ 3.27 — the code uses Color.withValues and CardThemeData.
+  FLUTTER_VERSION = "3.29.0"
 
 # SPA fallback: Flutter web uses client-side routing (go_router). Any URL
 # path (e.g. /projects/123) must serve index.html so the router takes over.
