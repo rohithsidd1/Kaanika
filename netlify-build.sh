@@ -1,7 +1,10 @@
 #!/usr/bin/env bash
-# Netlify build script — installs Flutter, then builds the web bundle.
-# Netlify caches /opt/build/cache between builds, so subsequent runs skip
-# the Flutter download.
+# Netlify build script — downloads Flutter's pre-built Linux SDK (the
+# official way to run Flutter in CI), then builds the web bundle.
+#
+# We deliberately avoid `git clone` of the Flutter repo because Netlify's
+# shallow clone of the build env leaves Flutter's internal git refs broken
+# (origin/master missing), which causes `flutter --version` to crash.
 
 set -euo pipefail
 
@@ -9,14 +12,21 @@ set -euo pipefail
 : "${SUPABASE_URL:?SUPABASE_URL must be set in Netlify environment}"
 : "${SUPABASE_ANON_KEY:?SUPABASE_ANON_KEY must be set in Netlify environment}"
 
-FLUTTER_VERSION="${FLUTTER_VERSION:-3.24.0}"
+FLUTTER_VERSION="${FLUTTER_VERSION:-3.29.0}"
 FLUTTER_HOME="${NETLIFY_BUILD_BASE:-$HOME}/flutter"
 
-# ── Install Flutter once, reuse from cache thereafter ──
-if [ ! -d "$FLUTTER_HOME" ]; then
-  echo "→ Downloading Flutter $FLUTTER_VERSION…"
-  git clone --depth 1 -b "$FLUTTER_VERSION" \
-    https://github.com/flutter/flutter.git "$FLUTTER_HOME"
+# ── Install Flutter (pre-built tarball) ──
+if [ ! -x "$FLUTTER_HOME/bin/flutter" ]; then
+  echo "→ Downloading Flutter $FLUTTER_VERSION pre-built SDK…"
+  rm -rf "$FLUTTER_HOME"
+  mkdir -p "$(dirname "$FLUTTER_HOME")"
+
+  TARBALL="flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+  URL="https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/${TARBALL}"
+
+  curl -fsSL "$URL" -o "/tmp/${TARBALL}"
+  tar -xJf "/tmp/${TARBALL}" -C "$(dirname "$FLUTTER_HOME")"
+  rm "/tmp/${TARBALL}"
 else
   echo "→ Reusing cached Flutter at $FLUTTER_HOME"
 fi
@@ -25,11 +35,11 @@ export PATH="$FLUTTER_HOME/bin:$PATH"
 echo "→ flutter --version"
 flutter --version
 
-# Pre-warm dart + tooling (silent on subsequent runs).
 flutter config --no-analytics >/dev/null
 
 # ── Build ──
 cd app
+
 echo "→ flutter pub get"
 flutter pub get
 
